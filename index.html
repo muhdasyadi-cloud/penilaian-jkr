@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="ms">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Penilaian Kenderaan JKR CKM Selangor</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0f1a4a">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Penilaian JKR">
+<style>
+  html,body{margin:0;height:100%;background:#0f1a4a;overflow:hidden;font-family:Arial,Helvetica,sans-serif;color:#fff}
+  #app{position:fixed;left:0;right:0;top:env(safe-area-inset-top);bottom:env(safe-area-inset-bottom);width:100%;height:calc(100% - env(safe-area-inset-top) - env(safe-area-inset-bottom));border:0;background:#fff}
+  #muat{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:#0f1a4a;z-index:2;transition:opacity .35s}
+  #muat img{width:150px;height:auto}
+  #muat b{font-size:17px;letter-spacing:.3px;text-align:center;padding:0 24px}
+  #muat small{opacity:.75;font-size:13px;text-align:center;padding:0 24px;line-height:1.5}
+  .pusing{width:28px;height:28px;border:3px solid rgba(255,255,255,.25);border-top-color:#ffd200;border-radius:50%;animation:p 0.9s linear infinite}
+  @keyframes p{to{transform:rotate(360deg)}}
+  button{font:600 15px Arial,sans-serif;padding:11px 22px;border:0;border-radius:10px;background:#ffd200;color:#0f1a4a}
+  .sembunyi{opacity:0;pointer-events:none}
+</style>
+</head>
+<body>
+<!--
+  ================================================================
+  SATU-SATUNYA TETAPAN: tampal URL sistem (Deploy > Manage deployments > Web app URL, berakhir dengan /exec)
+  ================================================================
+-->
+<script>const URL_SISTEM = 'https://script.google.com/macros/s/AKfycbz-1BGYZc3Q-dMKEb4eZ-XnvQC3v9uRUHUK2seeMitGy2ZrFqrSKPOMV6Zdsw_CMike/exec';</script>
+
+<div id="muat">
+  <img src="icons/apple-touch-icon.png" alt="JKR">
+  <b>PENILAIAN KENDERAAN<br>JKR CKM SELANGOR</b>
+  <div class="pusing" id="pusing"></div>
+  <small id="mesej">Memuatkan sistem…</small>
+  <button id="cuba" hidden>Cuba lagi</button>
+</div>
+<iframe id="app" title="Penilaian Kenderaan JKR CKM Selangor" allow="clipboard-read; clipboard-write; fullscreen; downloads" referrerpolicy="no-referrer-when-downgrade"></iframe>
+
+<script>
+(()=>{
+  const app=document.getElementById('app'),muat=document.getElementById('muat'),mesej=document.getElementById('mesej'),cuba=document.getElementById('cuba'),pusing=document.getElementById('pusing');
+  const ralat=t=>{mesej.textContent=t;pusing.hidden=true;cuba.hidden=false;muat.classList.remove('sembunyi')};
+  const siap=()=>{muat.classList.add('sembunyi')};
+  const mula=()=>{
+    cuba.hidden=true;pusing.hidden=false;mesej.textContent='Memuatkan sistem…';muat.classList.remove('sembunyi');
+    if(!/^https:\/\/script\.google\.com\/.+\/exec/.test(URL_SISTEM)){ralat('URL sistem belum ditetapkan dalam index.html (URL_SISTEM).');cuba.hidden=true;return}
+    if(!navigator.onLine){ralat('Tiada sambungan internet. Sambungkan dan tekan Cuba lagi.');return}
+    let ok=false;
+    app.onload=()=>{ok=true;setTimeout(siap,400)};
+    app.src=URL_SISTEM+(URL_SISTEM.includes('?')?'&':'?')+'app=1';
+    setTimeout(()=>{if(!ok)mesej.textContent='Sambungan perlahan… masih memuatkan.'},12000);
+    setTimeout(()=>{if(!ok)ralat('Sistem tidak dapat dibuka. Semak internet dan tekan Cuba lagi.')},45000);
+  };
+  cuba.onclick=mula;
+  window.addEventListener('online',()=>{if(!cuba.hidden)mula()});
+  mula();
+  if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+})();
+</script>
+</body>
+</html>
